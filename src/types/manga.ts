@@ -1,4 +1,6 @@
-export type ReadingDirection = 'rtl' | 'ltr'; // rtl: Sağdan Sola (Manga), ltr: Soldan Sola/Sağa (Çizgi Roman)
+export type ReadingDirection = 'rtl' | 'ltr';
+export type ReadingMode = 'horizontal' | 'webtoon';
+export type SeriesType = 'Manga' | 'Çizgi Roman';
 
 export interface MangaPage {
   id: string;
@@ -17,11 +19,12 @@ export interface MangaSeries {
   id: string;
   title: string;
   author: string;
-  type: 'Manga' | 'Çizgi Roman';
+  type: SeriesType;
   direction: ReadingDirection;
   coverUrl: string;
   synopsis: string;
   chapters: Chapter[];
+  isCustom?: boolean;
 }
 
 export interface ReadingProgress {

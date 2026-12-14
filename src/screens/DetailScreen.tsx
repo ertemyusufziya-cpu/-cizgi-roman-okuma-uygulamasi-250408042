@@ -3,7 +3,13 @@ import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react
 import { useFocusEffect } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
-import { getReadingProgress } from '../services/mangaStorage';
+import {
+  getFavoriteIds,
+  getReadChapterIds,
+  getReadingProgress,
+  toggleChapterRead,
+  toggleFavorite,
+} from '../services/mangaStorage';
 import { Chapter, ReadingProgress } from '../types/manga';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Detail'>;
@@ -11,13 +17,21 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Detail'>;
 export default function DetailScreen({ route, navigation }: Props) {
   const { series } = route.params;
   const [progress, setProgress] = useState<ReadingProgress | null>(null);
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [readChapters, setReadChapters] = useState<string[]>([]);
 
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      getReadingProgress(series.id).then(saved => {
+      Promise.all([
+        getReadingProgress(series.id),
+        getFavoriteIds(),
+        getReadChapterIds(series.id),
+      ]).then(([saved, favs, readIds]) => {
         if (active) {
           setProgress(saved);
+          setIsFavorite(favs.includes(series.id));
+          setReadChapters(readIds);
         }
       });
       return () => {
@@ -44,20 +58,38 @@ export default function DetailScreen({ route, navigation }: Props) {
     }
   };
 
-  const renderChapter = ({ item }: { item: Chapter }) => (
-    <TouchableOpacity
-      style={styles.chapterRow}
-      onPress={() =>
-        navigation.navigate('Reader', { series, chapter: item, initialPageIndex: 0 })
-      }
-    >
-      <View>
-        <Text style={styles.chapterTitle}>{item.title}</Text>
-        <Text style={styles.chapterMeta}>{item.pages.length} Sayfa</Text>
+  const handleToggleFav = async () => {
+    const updated = await toggleFavorite(series.id);
+    setIsFavorite(updated.includes(series.id));
+  };
+
+  const handleToggleChapterRead = async (chapterId: string) => {
+    const updated = await toggleChapterRead(series.id, chapterId);
+    setReadChapters(updated);
+  };
+
+  const renderChapter = ({ item }: { item: Chapter }) => {
+    const isRead = readChapters.includes(item.id);
+    return (
+      <View style={[styles.chapterRow, isRead && styles.chapterRowRead]}>
+        <TouchableOpacity
+          style={styles.chapterMain}
+          onPress={() =>
+            navigation.navigate('Reader', { series, chapter: item, initialPageIndex: 0 })
+          }
+        >
+          <Text style={[styles.chapterTitle, isRead && styles.chapterTitleRead]}>{item.title}</Text>
+          <Text style={styles.chapterMeta}>{item.pages.length} Sayfa</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.readBadge, isRead && styles.readBadgeActive]}
+          onPress={() => handleToggleChapterRead(item.id)}
+        >
+          <Text style={styles.readBadgeText}>{isRead ? '✓ Okundu' : 'Okundu İşaretle'}</Text>
+        </TouchableOpacity>
       </View>
-      <Text style={styles.readLink}>Oku ›</Text>
-    </TouchableOpacity>
-  );
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -74,11 +106,13 @@ export default function DetailScreen({ route, navigation }: Props) {
                 <Text style={styles.title}>{series.title}</Text>
                 <Text style={styles.author}>{series.author}</Text>
                 <Text style={styles.directionTag}>
-                  Okuma Yönü:{' '}
-                  {series.direction === 'rtl'
-                    ? 'Sağdan Sola (Manga)'
-                    : 'Soldan Sağa (Çizgi Roman)'}
+                  {series.type} • {series.direction === 'rtl' ? 'Sağdan Sola' : 'Soldan Sağa'}
                 </Text>
+                <TouchableOpacity style={styles.favBtn} onPress={handleToggleFav}>
+                  <Text style={styles.favBtnText}>
+                    {isFavorite ? '♥ Favorilerde' : '♡ Favorilere Ekle'}
+                  </Text>
+                </TouchableOpacity>
               </View>
             </View>
             <Text style={styles.synopsis}>{series.synopsis}</Text>
@@ -106,7 +140,18 @@ const styles = StyleSheet.create({
   meta: { flex: 1, justifyContent: 'center' },
   title: { color: '#FFFFFF', fontSize: 20, fontWeight: '700' },
   author: { color: '#9CA3AF', fontSize: 14, marginTop: 4 },
-  directionTag: { color: '#7CC4FA', fontSize: 12, fontWeight: '600', marginTop: 10 },
+  directionTag: { color: '#7CC4FA', fontSize: 12, fontWeight: '600', marginTop: 8 },
+  favBtn: {
+    marginTop: 10,
+    alignSelf: 'flex-start',
+    backgroundColor: '#18181F',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#374151',
+  },
+  favBtnText: { color: '#F87171', fontSize: 12, fontWeight: '700' },
   synopsis: { color: '#D1D5DB', fontSize: 14, lineHeight: 20, marginTop: 14 },
   primaryButton: {
     marginTop: 16,
@@ -128,7 +173,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#262630',
   },
+  chapterRowRead: { opacity: 0.65 },
+  chapterMain: { flex: 1 },
   chapterTitle: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
+  chapterTitleRead: { color: '#9CA3AF' },
   chapterMeta: { color: '#9CA3AF', fontSize: 12, marginTop: 2 },
-  readLink: { color: '#7CC4FA', fontSize: 14, fontWeight: '700' },
+  readBadge: {
+    backgroundColor: '#262630',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  readBadgeActive: { backgroundColor: '#065F46' },
+  readBadgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
 });
