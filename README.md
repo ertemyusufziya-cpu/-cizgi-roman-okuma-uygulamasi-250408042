@@ -1,97 +1,157 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+MangaComicReader - Kurulum ve Çalıştırma Rehberi
 
-# Getting Started
+Bu rehber, MangaComicReader (React Native CLI + Firebase) uygulamasını hem USB kablosu ile gerçek bir Android telefonda hem de Android Studio Emülatöründe sıfırdan nasıl çalıştıracağınızı adım adım anlatmaktadır.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+1. Ön Hazırlık (Her İki Yöntem İçin Ortak)
 
-## Step 1: Start Metro
+Projeyi ilk kez çalıştırmadan önce aşağıdaki adımların tamamlandığından emin olun:
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+Bağımlılıkları Yükleyin: Proje ana klasöründe (package.json dosyasının bulunduğu dizinde) terminali açın ve şu komutu çalıştırın:
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+npm install
 
-```sh
-# Using npm
-npm start
+Çevre Değişkenlerini (.env) Ayarlayın:
 
-# OR using Yarn
-yarn start
-```
+Proje ana klasöründe .env.example dosyasını kopyalayıp adını .env olarak değiştirin (başında nokta olmalı, sonunda .txt uzantısı olmamalı).
 
-## Step 2: Build and run your app
+.env dosyasını açıp kendi Google Books API anahtarınızı tırnak ve boşluk kullanmadan yapıştırın:
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+GOOGLE_BOOKS_API_KEY=BURAYA_API_ANAHTARINIZI_YAPISTIRIN
 
-### Android
+(Not: .env dosyası güvenlik nedeniyle .gitignore içindedir ve GitHub'a gönderilmez.)
 
-```sh
-# Using npm
-npm run android
+2. Yöntem A: USB Kablo ile Gerçek Android Telefonda Çalıştırma
 
-# OR using Yarn
-yarn android
-```
+Adım 1: Telefonda USB Hata Ayıklamayı Açın
 
-### iOS
+Telefonda Ayarlar → Telefon Hakkında → Yazılım Bilgileri bölümüne girin.
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+Yapım Numarası (Build Number) yazısına art arda 7 kez dokunarak Geliştirici Seçeneklerini aktif edin.
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+Geri dönüp Ayarlar → Geliştirici Seçenekleri menüsünü açın.
 
-```sh
-bundle install
-```
+USB hata ayıklama (USB debugging) ayarını aktif hale getirin.
 
-Then, and every time you update your native dependencies, run:
+Adım 2: Telefonu Bilgisayara Bağlayın
 
-```sh
-bundle exec pod install
-```
+Telefonu veri aktarımı destekleyen bir USB kablosuyla bilgisayara bağlayın (bazı kablolar sadece şarj içindir).
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+Bildirim panelinden USB bağlantı modunu Dosya aktarımı olarak seçin.
 
-```sh
-# Using npm
-npm run ios
+Telefon ekranında çıkan "USB hata ayıklamasına izin verilsin mi?" penceresinde Bu bilgisayardan her zaman izin ver kutusunu işaretleyip İzin Ver'e dokunun.
 
-# OR using Yarn
-yarn ios
-```
+Adım 3: Bağlantıyı ve Port Yönlendirmesini Doğrulayın
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+VS Code terminalini proje ana klasöründe açıp şu komutu çalıştırın:
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+adb devices
 
-## Step 3: Modify your app
+Çıktıda cihaz kimliğinizin yanında device yazmalıdır.
 
-Now that you have successfully run the app, let's make changes!
+unauthorized yazıyorsa telefon ekranındaki USB izin penceresini onaylayın.
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+Liste boşsa farklı bir USB kablosu veya bilgisayar portu deneyin.
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+Ardından telefonun Metro sunucusuna USB üzerinden bağlanması için port yönlendirmesini açın:
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+adb reverse tcp:8081 tcp:8081
 
-## Congratulations! :tada:
+Adım 4: Uygulamayı Başlatın
 
-You've successfully run and modified your React Native App. :partying_face:
+1. Terminalde Metro sunucusunu (.env dosyasının doğru okunması için önbelleği temizleyerek) başlatın:
 
-### Now what?
+npx react-native start --reset-cache
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+2. Bir terminal açın ve aynı klasörde uygulamayı telefona kurup başlatın:
 
-# Troubleshooting
+npx react-native run-android
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+3. Yöntem B: Android Studio Emülatöründe Çalıştırma
 
-# Learn More
+Adım 1: Emülatörü Başlatın
 
-To learn more about React Native, take a look at the following resources:
+Android Studio programını açın.
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+Device Manager (proje açık değilse More Actions → Virtual Device Manager) bölümüne girin.
+
+Kurulu sanal cihazınızın yanındaki Play (▶) butonuna basın ve Android ana ekranı tamamen açılana kadar bekleyin.
+
+Emülatörün internet bağlantısı olduğundan emin olun (Firebase ve API servisleri için gereklidir).
+
+Adım 2: Emülatör Bağlantısını Doğrulayın
+
+(Öncesinde USB ile bağlı bir telefon varsa, komutların çakışmaması için telefonun kablosunu çıkarın.)
+
+Terminalde şu komutları çalıştırın:
+
+adb devices
+
+Çıktıda buna benzer bir satır görmelisiniz:
+
+emulator-5554   device
+
+Port yönlendirmesini emülatör için tanımlayın:
+
+adb reverse tcp:8081 tcp:8081
+
+Adım 3: Uygulamayı Emülatörde Başlatın
+
+1. Terminalde Metro sunucusu zaten açıksa kapatmanıza gerek yoktur. Kapalıysa şu komutla başlatın:
+
+npx react-native start --reset-cache
+
+2. Terminalde uygulamayı emülatöre kurup başlatın:
+
+npx react-native run-android
+
+(Eğer Metro zaten çalışıyorsa ve terminalde "Another process is running on port 8081. Use port 8082 instead?" uyarısı çıkarsa No seçeneğini seçin ve şu komutla devam edin:)
+
+npx react-native run-android --no-packager
+
+4. Kullanışlı Kısayollar ve İpuçları
+
+Uygulamayı Yenileme:
+
+Metro terminalindeyken r tuşuna basın.
+
+Emülatör ekranı seçiliyken klavyeden iki kez R (R + R) tuşuna basın.
+
+Geliştirici Menüsü (Dev Menu):
+
+Gerçek telefonda cihazı hafifçe sallayın.
+
+Emülatörde Ctrl + M tuşlarına basın.
+
+Emülatöre Görsel Ekleme (Admin Bölüm Ekleme Testi İçin):
+
+Windows klasörünüzdeki herhangi bir görseli doğrudan emülatör ekranının üstüne sürükleyip bırakarak emülatör galerisine ekleyebilirsiniz.
+
+5. Sık Karşılaşılan Hatalar ve Çözümleri
+
+Hata / Durum
+
+Çözüm
+
+'adb' is not recognized
+
+Ortam değişkenleri (PATH) ayarlı değilse komutu tam yolla çalıştırın: %LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe devices
+
+Unable to load script / Kırmızı Ekran
+
+adb reverse tcp:8081 tcp:8081 komutunu tekrar çalıştırıp uygulamayı yenileyin. Emülatörde hâlâ olmazsa Ctrl + M → Settings → Debug server host & port for device alanına 10.0.2.2:8081 yazıp yeniden başlatın.
+
+emulator-5554 offline görünüyor
+
+Terminalde sırasıyla adb kill-server ve adb start-server komutlarını çalıştırıp adb devices ile tekrar kontrol edin.
+
+8081 Portu Dolu Uyarısı
+
+PowerShell'de Get-NetTCPConnection -LocalPort 8081 | Select-Object OwningProcess ile portu kullanan PID numarasını bulun ve Stop-Process -Id <PID> -Force ile kapatıp tekrar deneyin.
+
+.env Değişikliği Algılanmıyor
+
+Sadece r tuşuyla yenilemek yetmez; Metro'yu Ctrl + C ile kapatıp npx react-native start --reset-cache ile yeniden başlatın.
+
+Google Books HTTP 429 Uyarısı
+
+.env dosyasındaki GOOGLE_BOOKS_API_KEY değerini ve Google Cloud Console'da Books API'nin etkin olduğunu kontrol edin. (Kota dolduğunda uygulama otomatik olarak Open Library yedeğine geçer.)
